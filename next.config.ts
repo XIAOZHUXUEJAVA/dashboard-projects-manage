@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
+const backendUrl = process.env.BACKEND_URL?.replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +12,21 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    if (!backendUrl) {
+      return { beforeFiles: [], afterFiles: [], fallback: [] };
+    }
+    return {
+      beforeFiles: [
+        {
+          source: "/api/backend/:path*",
+          destination: `${backendUrl}/:path*`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

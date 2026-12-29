@@ -1,0 +1,181 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Flag, MagnifyingGlass } from "@phosphor-icons/react";
+import { HealthBadge, priorityMeta } from "@/components/shared/status-badge";
+import { SegmentTabs } from "@/components/shared/segment-tabs";
+import { MemberAvatar } from "@/components/shared/member-avatar";
+import { pastelToneClass } from "@/components/shared/tone";
+import { useMembersQuery } from "@/features/members/queries";
+import { cn } from "@/lib/utils";
+import type { Project } from "@/features/projects/schema";
+
+type Filter = "active" | "at_risk" | "all";
+
+function formatTarget(date: string) {
+  const [, month, day] = date.split("-");
+  if (!month || !day) return date;
+  return `${Number(month)}月${Number(day)}日`;
+}
+
+export function ProjectsTray({ projects }: { projects: Project[] }) {
+  const [filter, setFilter] = useState<Filter>("active");
+  const [query, setQuery] = useState("");
+  const { data: membersData } = useMembersQuery();
+  const memberMap = new Map((membersData?.items ?? []).map((m) => [m.id, m]));
+
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    return projects.filter((project) => {
+      const matchesFilter =
+        filter === "all"
+          ? true
+          : filter === "active"
+            ? project.status === "active"
+            : project.health !== "on_track";
+      const matchesQuery =
+        !keyword ||
+        project.name.toLowerCase().includes(keyword) ||
+        project.code.toLowerCase().includes(keyword) ||
+        project.description.toLowerCase().includes(keyword);
+      return matchesFilter && matchesQuery;
+    });
+  }, [projects, filter, query]);
+
+  return (
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card xl:col-span-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-card pb-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight">项目</h2>
+          <p className="text-[11px] text-muted-foreground">
+            {filtered.length} / {projects.length} 个项目
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-subtle-foreground" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="搜索项目…"
+              aria-label="搜索项目"
+              className="h-8 w-36 rounded-xl border bg-muted/40 pr-2.5 pl-8 text-xs outline-none placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:w-44"
+            />
+          </div>
+          <SegmentTabs
+            className="bg-track"
+            value={filter}
+            onChange={setFilter}
+            items={[
+              { value: "active", label: "进行中" },
+              { value: "at_risk", label: "有风险" },
+              { value: "all", label: "全部" },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-x-auto scrollbar-thin">
+        <table className="w-full min-w-[760px] border-collapse text-sm">
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="px-4 py-2.5 font-medium">项目</th>
+              <th className="px-3 py-2.5 font-medium">负责人</th>
+              <th className="px-3 py-2.5 font-medium">进度</th>
+              <th className="px-3 py-2.5 font-medium">健康度</th>
+              <th className="px-3 py-2.5 font-medium">优先级</th>
+              <th className="px-3 py-2.5 font-medium">目标</th>
+              <th className="px-4 py-2.5 text-right font-medium">问题</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((project) => {
+              const href = `/projects/${project.slug}`;
+              const lead = memberMap.get(project.leadId);
+              const priority = priorityMeta[project.priority];
+              return (
+                <tr
+                  key={project.id}
+                  className="h-14 border-b transition-colors last:border-0 hover:bg-muted/50"
+                >
+                  <td className="px-4 py-2">
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={href}
+                        className={cn(
+                          "flex size-8 shrink-0 items-center justify-center rounded-[10px] font-mono text-[10px] font-semibold",
+                          pastelToneClass[project.tone]
+                        )}
+                      >
+                        {project.code}
+                      </Link>
+                      <div className="min-w-0">
+                        <Link
+                          href={href}
+                          className="block truncate font-medium hover:underline"
+                        >
+                          {project.name}
+                        </Link>
+                        <span className="block truncate text-[11px] text-muted-foreground">
+                          {project.description}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex items-center gap-1.5">
+                      <MemberAvatar
+                        name={lead?.name ?? "未分配"}
+                        src={lead?.avatar}
+                        className="size-[22px]"
+                      />
+                      <span className="truncate text-xs">
+                        {lead?.name ?? "未分配"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-track">
+                        <div
+                          className="h-full rounded-full bg-violet"
+                          style={{ width: `${project.progress}%` }}
+                        />
+                      </div>
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {project.progress}%
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <HealthBadge health={project.health} />
+                  </td>
+                  <td className="px-3 py-2">
+                    <span title={`优先级：${priority.label}`}>
+                      <Flag
+                        weight="fill"
+                        className={cn("size-4", priority.className)}
+                      />
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    {formatTarget(project.targetDate)}
+                  </td>
+                  <td className="px-4 py-2 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    {project.issuesDone}/{project.issuesTotal}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {filtered.length === 0 ? (
+          <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+            没有符合条件的项目
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
