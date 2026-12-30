@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Flag, MagnifyingGlass } from "@phosphor-icons/react";
 import { HealthBadge, priorityMeta } from "@/components/shared/status-badge";
@@ -13,6 +14,8 @@ import type { Project } from "@/features/projects/schema";
 
 type Filter = "active" | "at_risk" | "all";
 
+const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
+
 function formatTarget(date: string) {
   const [, month, day] = date.split("-");
   if (!month || !day) return date;
@@ -20,6 +23,7 @@ function formatTarget(date: string) {
 }
 
 export function ProjectsTray({ projects }: { projects: Project[] }) {
+  const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("active");
   const [query, setQuery] = useState("");
   const { data: membersData } = useMembersQuery();
@@ -60,7 +64,7 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="搜索项目…"
               aria-label="搜索项目"
-              className="h-8 w-36 rounded-xl border bg-muted/40 pr-2.5 pl-8 text-xs outline-none placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:w-44"
+              className="h-8 w-36 rounded-2xl border bg-muted/40 pr-2.5 pl-8 text-xs outline-none placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:w-44"
             />
           </div>
           <SegmentTabs
@@ -89,8 +93,23 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
               <th className="px-4 py-2.5 text-right font-medium">问题</th>
             </tr>
           </thead>
-          <tbody>
-            {filtered.map((project) => {
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.tbody
+              key={filter}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{
+                opacity: 0,
+                y: -2,
+                transition: { duration: reduceMotion ? 0 : 0.1 },
+              }}
+              transition={{
+                type: "tween",
+                duration: reduceMotion ? 0 : 0.2,
+                ease: EASE_OUT_SOFT,
+              }}
+            >
+              {filtered.map((project) => {
               const href = `/projects/${project.slug}`;
               const lead = memberMap.get(project.leadId);
               const priority = priorityMeta[project.priority];
@@ -167,8 +186,9 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
                   </td>
                 </tr>
               );
-            })}
-          </tbody>
+              })}
+            </motion.tbody>
+          </AnimatePresence>
         </table>
         {filtered.length === 0 ? (
           <div className="px-4 py-10 text-center text-sm text-muted-foreground">

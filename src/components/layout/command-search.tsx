@@ -40,7 +40,7 @@ export function CommandSearch() {
       <Button
         variant="ghost"
         size="sm"
-        className="h-8 w-8 justify-center rounded-xl px-0 text-muted-foreground hover:text-foreground lg:w-40 lg:justify-start lg:px-2.5"
+        className="h-8 w-8 justify-center px-0 text-muted-foreground hover:text-foreground lg:w-40 lg:justify-start lg:px-2.5"
         onClick={() => setOpen(true)}
         aria-label="搜索页面"
       >

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadingSwap } from "@/components/shared/loading-swap";
 import { NewProjectDialog } from "@/features/projects/components/new-project-dialog";
 import { useSummaryQuery } from "../queries";
 import { DashboardGreeting } from "./greeting";
@@ -60,22 +61,29 @@ export function DashboardView() {
   const [newProjectOpen, setNewProjectOpen] = useState(false);
 
   if (isPending) {
-    return <DashboardSkeleton />;
+    return (
+      <LoadingSwap loading skeleton={<DashboardSkeleton />}>
+        {null}
+      </LoadingSwap>
+    );
   }
 
   if (isError || !data) {
     return (
-      <div className="px-gutter py-10">
-        <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
-          <ErrorState onRetry={() => void refetch()} />
+      <LoadingSwap loading={false} skeleton={<DashboardSkeleton />}>
+        <div className="page-blocks px-gutter py-10">
+          <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
+            <ErrorState onRetry={() => void refetch()} />
+          </div>
         </div>
-      </div>
+      </LoadingSwap>
     );
   }
 
   return (
-    <>
-      <div className="mx-auto w-full max-w-[1600px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <LoadingSwap loading={false} skeleton={<DashboardSkeleton />}>
+      <>
+        <div className="page-blocks mx-auto w-full max-w-[1600px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
         <DashboardGreeting
           stats={data.greetingStats}
           onNewProject={() => setNewProjectOpen(true)}
@@ -109,10 +117,11 @@ export function DashboardView() {
         </div>
       </div>
 
-      <NewProjectDialog
-        open={newProjectOpen}
-        onOpenChange={setNewProjectOpen}
-      />
-    </>
+        <NewProjectDialog
+          open={newProjectOpen}
+          onOpenChange={setNewProjectOpen}
+        />
+      </>
+    </LoadingSwap>
   );
 }

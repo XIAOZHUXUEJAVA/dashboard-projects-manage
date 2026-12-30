@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadingSwap } from "@/components/shared/loading-swap";
 import { MemberAvatar } from "@/components/shared/member-avatar";
 import {
   HealthBadge,
@@ -73,16 +74,22 @@ export function ProjectDetailView({ slug }: { slug: string }) {
   const today = useToday();
 
   if (isPending || !today) {
-    return <DetailSkeleton />;
+    return (
+      <LoadingSwap loading skeleton={<DetailSkeleton />}>
+        {null}
+      </LoadingSwap>
+    );
   }
 
   if (isError || !data) {
     return (
-      <div className="px-gutter py-10">
-        <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
-          <ErrorState onRetry={() => void refetch()} />
+      <LoadingSwap loading={false} skeleton={<DetailSkeleton />}>
+        <div className="page-blocks px-gutter py-10">
+          <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
+            <ErrorState onRetry={() => void refetch()} />
+          </div>
         </div>
-      </div>
+      </LoadingSwap>
     );
   }
 
@@ -90,24 +97,27 @@ export function ProjectDetailView({ slug }: { slug: string }) {
 
   if (!project) {
     return (
-      <div className="px-gutter py-16">
-        <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border bg-card p-4 py-12 text-center">
-          <div className="mb-1 flex size-10 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-            <FolderOpen weight="fill" className="size-5" />
+      <LoadingSwap loading={false} skeleton={<DetailSkeleton />}>
+        <div className="page-blocks px-gutter py-16">
+          <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border bg-card p-4 py-12 text-center">
+            <div className="mb-1 flex size-10 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <FolderOpen weight="fill" className="size-5" />
+            </div>
+            <p className="text-sm font-medium">未找到该项目</p>
+            <p className="text-xs text-muted-foreground">
+              它可能已被删除，或链接中的标识有误。
+            </p>
+            <Button
+              size="sm"
+              className="mt-2"
+              nativeButton={false}
+              render={<Link href="/projects" />}
+            >
+              返回项目列表
+            </Button>
           </div>
-          <p className="text-sm font-medium">未找到该项目</p>
-          <p className="text-xs text-muted-foreground">
-            它可能已被删除，或链接中的标识有误。
-          </p>
-          <Button
-            size="sm"
-            className="mt-2"
-            render={<Link href="/projects" />}
-          >
-            返回项目列表
-          </Button>
         </div>
-      </div>
+      </LoadingSwap>
     );
   }
 
@@ -130,8 +140,9 @@ export function ProjectDetailView({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
-      <div>
+    <LoadingSwap loading={false} skeleton={<DetailSkeleton />}>
+      <div className="page-blocks mx-auto w-full max-w-[1400px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+        <div>
         <Link
           href="/projects"
           className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -143,7 +154,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
           <div className="flex min-w-0 items-start gap-3">
             <span
               className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-[12px] font-mono text-xs font-semibold",
+                "flex size-11 shrink-0 items-center justify-center rounded-[10px] font-mono text-xs font-semibold",
                 pastelToneClass[project.tone]
               )}
             >
@@ -373,6 +384,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </LoadingSwap>
   );
 }

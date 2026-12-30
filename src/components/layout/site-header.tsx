@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { Bell, Clock, UserPlus } from "@phosphor-icons/react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -24,13 +25,14 @@ import { ThemeToggle } from "./theme-toggle";
 export function SiteHeader() {
   const pathname = usePathname();
   const title = getNavTitle(pathname) ?? "页面";
+  const reduceMotion = useReducedMotion();
   const { data } = useSummaryQuery();
   const members = data?.team.members ?? [];
 
   return (
-    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/85 px-gutter backdrop-blur">
+    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/85 px-gutter backdrop-blur lg:rounded-t-2xl">
       <SidebarTrigger className="-ml-1 size-7" />
-      <Separator orientation="vertical" className="mr-1 data-vertical:h-4" />
+      <Separator orientation="vertical" className="mr-1 self-center data-vertical:h-4" />
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem className="hidden sm:inline-flex">
@@ -38,7 +40,20 @@ export function SiteHeader() {
           </BreadcrumbItem>
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem>
-            <BreadcrumbPage className="font-medium">{title}</BreadcrumbPage>
+            <BreadcrumbPage className="font-medium">
+              <motion.span
+                key={pathname}
+                className="inline-block"
+                initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.22,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {title}
+              </motion.span>
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -75,7 +90,8 @@ export function SiteHeader() {
         <Button
           variant="outline"
           size="sm"
-          className="hidden h-7 gap-1.5 rounded-xl px-2.5 text-xs md:inline-flex"
+          className="hidden h-7 gap-1.5 px-2.5 text-xs md:inline-flex"
+          nativeButton={false}
           render={<Link href="/members" />}
         >
           <UserPlus weight="fill" className="size-3.5" />
@@ -88,8 +104,9 @@ export function SiteHeader() {
         <Button
           variant="ghost"
           size="icon-sm"
-          className="relative size-8 rounded-xl text-muted-foreground hover:text-foreground"
+          className="relative size-8 text-muted-foreground hover:text-foreground"
           aria-label="通知"
+          nativeButton={false}
           render={<Link href="/inbox" />}
         >
           <Bell weight="fill" className="size-4" />

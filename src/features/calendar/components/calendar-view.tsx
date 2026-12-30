@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadingSwap } from "@/components/shared/loading-swap";
 import { AvatarStack, MemberAvatar } from "@/components/shared/member-avatar";
 import { PageHeader } from "@/components/shared/page-header";
 import { SegmentTabs } from "@/components/shared/segment-tabs";
@@ -181,20 +182,27 @@ export function CalendarView() {
   }, [data?.issues]);
 
   if (isPending || !today || !anchor || !selectedDate) {
-    return <CalendarSkeleton />;
+    return (
+      <LoadingSwap loading skeleton={<CalendarSkeleton />}>
+        {null}
+      </LoadingSwap>
+    );
   }
 
   if (isError || !data) {
     return (
-      <div className="px-gutter py-10">
-        <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
-          <ErrorState onRetry={() => void refetch()} />
+      <LoadingSwap loading={false} skeleton={<CalendarSkeleton />}>
+        <div className="page-blocks px-gutter py-10">
+          <div className="mx-auto max-w-2xl rounded-2xl border bg-card">
+            <ErrorState onRetry={() => void refetch()} />
+          </div>
         </div>
-      </div>
+      </LoadingSwap>
     );
   }
 
   const todayKey = toDateKey(today);
+  const selectedKey = selectedDate;
   const anchorDate = startOfDay(anchor);
   const monthStart = new Date(
     anchorDate.getFullYear(),
@@ -250,7 +258,7 @@ export function CalendarView() {
         1
       );
       setAnchor(next);
-      const selected = parseDateKey(selectedDate);
+      const selected = parseDateKey(selectedKey);
       if (
         selected.getFullYear() !== next.getFullYear() ||
         selected.getMonth() !== next.getMonth()
@@ -259,7 +267,7 @@ export function CalendarView() {
       }
       return;
     }
-    const base = parseDateKey(selectedDate);
+    const base = parseDateKey(selectedKey);
     const next = addDays(base, direction * 7);
     setAnchor(next);
     setSelectedDate(toDateKey(next));
@@ -272,7 +280,7 @@ export function CalendarView() {
 
   function handleViewChange(next: CalendarViewMode) {
     setView(next);
-    setAnchor(parseDateKey(selectedDate));
+    setAnchor(parseDateKey(selectedKey));
   }
 
   const monthCells = Array.from({ length: 42 }, (_, index) =>
@@ -322,10 +330,11 @@ export function CalendarView() {
   }
 
   return (
-    <>
-      <div className="mx-auto w-full max-w-[1600px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
-        <PageHeader
-          title="日历"
+    <LoadingSwap loading={false} skeleton={<CalendarSkeleton />}>
+      <>
+        <div className="page-blocks mx-auto w-full max-w-[1600px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+          <PageHeader
+            title="日历"
           description={subtitle}
           actions={
             <Button size="sm" onClick={() => setNewIssueDate(selectedDate)}>
@@ -342,7 +351,7 @@ export function CalendarView() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="size-7 rounded-xl bg-muted/60 text-muted-foreground hover:text-foreground"
+                  className="size-7 bg-muted/60 text-muted-foreground hover:text-foreground"
                   aria-label={view === "month" ? "上个月" : "上一周"}
                   onClick={() => navigate(-1)}
                 >
@@ -351,7 +360,7 @@ export function CalendarView() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="size-7 rounded-xl bg-muted/60 text-muted-foreground hover:text-foreground"
+                  className="size-7 bg-muted/60 text-muted-foreground hover:text-foreground"
                   aria-label={view === "month" ? "下个月" : "下一周"}
                   onClick={() => navigate(1)}
                 >
@@ -365,7 +374,7 @@ export function CalendarView() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 rounded-xl px-2.5 text-xs"
+                  className="h-7 px-2.5 text-xs"
                   onClick={goToday}
                 >
                   今天
@@ -702,7 +711,7 @@ export function CalendarView() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-xl text-muted-foreground hover:text-foreground"
+                className="size-7 text-muted-foreground hover:text-foreground"
                 aria-label="在这一天新建问题"
                 onClick={() => setNewIssueDate(selectedDate)}
               >
@@ -824,17 +833,18 @@ export function CalendarView() {
         </div>
       </div>
 
-      <NewIssueDialog
-        open={newIssueDate !== null}
-        onOpenChange={(open) => {
-          if (!open) setNewIssueDate(null);
-        }}
-        defaultDueDate={newIssueDate ?? selectedDate}
-        onCreated={(issue) => {
-          setSelectedDate(issue.dueDate);
-          setAnchor(parseDateKey(issue.dueDate));
-        }}
-      />
-    </>
+        <NewIssueDialog
+          open={newIssueDate !== null}
+          onOpenChange={(open) => {
+            if (!open) setNewIssueDate(null);
+          }}
+          defaultDueDate={newIssueDate ?? selectedDate}
+          onCreated={(issue) => {
+            setSelectedDate(issue.dueDate);
+            setAnchor(parseDateKey(issue.dueDate));
+          }}
+        />
+      </>
+    </LoadingSwap>
   );
 }

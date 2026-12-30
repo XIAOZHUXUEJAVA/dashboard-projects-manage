@@ -28,7 +28,7 @@ export function SettingsView() {
   const logout = useLogoutMutation();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <div className="page-blocks mx-auto w-full max-w-3xl space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">设置</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">

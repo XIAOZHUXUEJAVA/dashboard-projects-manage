@@ -1,7 +1,7 @@
 import type { ZodType } from "zod";
 
 type ApiRequestOptions<T> = {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   schema?: ZodType<T>;
   signal?: AbortSignal;

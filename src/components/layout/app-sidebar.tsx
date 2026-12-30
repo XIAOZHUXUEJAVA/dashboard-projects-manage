@@ -1,7 +1,9 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { CaretUpDown, Check, Command } from "@phosphor-icons/react";
 import { brand, footerNav, isNavActive, navGroups, primaryNav, type NavItem } from "@/config/nav";
 import {
@@ -39,12 +41,15 @@ function NavMenuItem({ item }: { item: NavItem }) {
         isActive={active}
         tooltip={item.title}
         render={<Link href={item.href} />}
-        className="h-8 gap-2.5 rounded-xl px-2.5 text-[13px] text-sidebar-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:shadow-tile [&>svg]:size-4 [&>svg]:text-subtle-foreground data-active:[&>svg]:text-foreground"
+        className="h-auto gap-[10px] rounded-xl px-[11px] py-[9px] text-[13px] text-sidebar-foreground transition-[background-color,color,transform] duration-200 data-active:delay-150 hover:bg-sidebar-foreground/5 hover:text-sidebar-foreground data-active:bg-transparent data-active:font-medium data-active:text-primary-foreground data-active:hover:bg-transparent data-active:active:bg-transparent data-active:hover:text-primary-foreground data-active:active:text-primary-foreground [&>svg]:size-3.5 [&>svg]:text-subtle-foreground data-active:[&>svg]:text-primary-foreground"
       >
-        <Icon weight={active ? "fill" : "regular"} />
+        <Icon
+          weight="regular"
+          className="transition-transform duration-300 ease-[var(--ease-out-soft)] group-data-[active]/menu-button:scale-110 group-data-[active]/menu-button:delay-150"
+        />
         <span>{item.title}</span>
         {item.badge ? (
-          <span className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-tone-red px-1 text-[10px] font-semibold text-tone-red-foreground tabular-nums">
+          <span className="ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-sidebar-foreground/5 px-[7px] text-[11px] font-normal text-muted-foreground tabular-nums group-data-[active]/menu-button:bg-primary-foreground/15 group-data-[active]/menu-button:text-primary-foreground group-data-[collapsible=icon]:hidden">
             {item.badge}
           </span>
         ) : null}
@@ -62,10 +67,10 @@ function SprintCard() {
   return (
     <Link
       href="/board"
-      className="group mx-1.5 mb-1.5 block rounded-xl bg-sidebar-accent p-2.5 shadow-tile transition-colors hover:bg-sidebar-accent/80 group-data-[collapsible=icon]:hidden"
+      className="group mx-0 mb-1 block rounded-xl bg-sidebar-accent p-2.5 shadow-tile transition-colors hover:bg-sidebar-accent/80 group-data-[collapsible=icon]:hidden"
     >
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-sidebar-accent-foreground">
+        <span className="font-medium text-sidebar-accent-foreground">
           {sprint?.name ?? "Sprint 24"}
         </span>
         <span className="text-[11px] text-subtle-foreground">
@@ -92,9 +97,67 @@ function SprintCard() {
 }
 
 export function AppSidebar() {
+  const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
+  const navRef = useRef<HTMLDivElement>(null);
+  const measuredPath = useRef<string | null>(null);
+  const [pill, setPill] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    instant: boolean;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const container = navRef.current;
+    if (!container) return;
+
+    const measure = () => {
+      const active = container.querySelector<HTMLElement>(
+        '[data-slot="sidebar-menu-button"][data-active]'
+      );
+      if (!active) {
+        setPill(null);
+        return;
+      }
+      const containerRect = container.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const pathChanged = measuredPath.current !== pathname;
+      measuredPath.current = pathname;
+      const next = {
+        top: activeRect.top - containerRect.top,
+        left: activeRect.left - containerRect.left,
+        width: activeRect.width,
+        height: activeRect.height,
+      };
+      setPill((prev) => {
+        if (
+          prev &&
+          prev.top === next.top &&
+          prev.left === next.left &&
+          prev.width === next.width &&
+          prev.height === next.height
+        ) {
+          return prev;
+        }
+        return { ...next, instant: !pathChanged };
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    const active = container.querySelector<HTMLElement>(
+      '[data-slot="sidebar-menu-button"][data-active]'
+    );
+    if (active) observer.observe(active);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return (
     <Sidebar variant="inset" collapsible="icon" className="py-2">
-      <SidebarHeader className="px-2 pt-1 pb-0">
+      <SidebarHeader className="px-[10px] pt-1.5 pb-0">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -102,7 +165,7 @@ export function AppSidebar() {
                 render={
                   <SidebarMenuButton
                     size="lg"
-                    className="h-auto gap-2.5 rounded-xl px-2 py-1.5 hover:bg-sidebar-accent data-open:bg-sidebar-accent"
+                    className="h-auto gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-sidebar-foreground/5 data-open:bg-sidebar-foreground/5"
                   />
                 }
               >
@@ -111,10 +174,10 @@ export function AppSidebar() {
                   <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-red ring-2 ring-sidebar" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate text-[13px] font-semibold">
+                  <span className="truncate text-[15px] font-medium">
                     {brand.workspace}
                   </span>
-                  <span className="truncate text-[11px] text-muted-foreground">
+                  <span className="truncate text-[11px] text-subtle-foreground">
                     {brand.plan}
                   </span>
                 </div>
@@ -143,9 +206,31 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0">
-        <SidebarGroup className="py-1.5">
-          <SidebarMenu className="gap-0.5">
+      <SidebarContent className="gap-0 px-[10px] pb-2">
+        <div
+          ref={navRef}
+          className="relative isolate flex min-h-0 flex-1 flex-col gap-0"
+        >
+          {pill ? (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 -z-10 rounded-xl bg-primary shadow-tile"
+              initial={false}
+              animate={{
+                x: pill.left,
+                y: pill.top,
+                width: pill.width,
+                height: pill.height,
+              }}
+              transition={
+                pill.instant || reduceMotion
+                  ? { duration: 0 }
+                  : { type: "tween", duration: 0.42, ease: [0.4, 0, 0.2, 1] }
+              }
+            />
+          ) : null}
+        <SidebarGroup className="p-0 pt-4">
+          <SidebarMenu className="gap-[3px]">
             {primaryNav.map((item) => (
               <NavMenuItem key={item.href} item={item} />
             ))}
@@ -153,12 +238,12 @@ export function AppSidebar() {
         </SidebarGroup>
 
         {navGroups.map((group) => (
-          <SidebarGroup key={group.label} className="py-1.5">
-            <SidebarGroupLabel className="h-7 px-2.5 text-[11px] font-medium text-subtle-foreground">
+          <SidebarGroup key={group.label} className="p-0 pt-5">
+            <SidebarGroupLabel className="h-auto px-[11px] pb-1.5 text-[11px] font-medium text-subtle-foreground">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
+              <SidebarMenu className="gap-[3px]">
                 {group.items.map((item) => (
                   <NavMenuItem key={item.href} item={item} />
                 ))}
@@ -167,16 +252,17 @@ export function AppSidebar() {
           </SidebarGroup>
         ))}
 
-        <SidebarGroup className="mt-auto py-1.5">
-          <SidebarMenu className="gap-0.5">
+        <SidebarGroup className="mt-auto p-0 pt-5">
+          <SidebarMenu className="gap-[3px]">
             {footerNav.map((item) => (
               <NavMenuItem key={item.href} item={item} />
             ))}
           </SidebarMenu>
         </SidebarGroup>
+        </div>
       </SidebarContent>
 
-      <SidebarFooter className="gap-1 p-0">
+      <SidebarFooter className="gap-1 px-[10px] pt-0 pb-2.5">
         <SprintCard />
         <NavUser />
       </SidebarFooter>

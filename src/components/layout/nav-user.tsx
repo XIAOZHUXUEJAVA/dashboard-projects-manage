@@ -31,7 +31,7 @@ export function NavUser() {
 
   if (isPending || !user) {
     return (
-      <div className="px-1.5 pb-1 group-data-[collapsible=icon]:px-0">
+      <div className="px-0 pb-1 group-data-[collapsible=icon]:px-0">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" disabled>
@@ -48,7 +48,7 @@ export function NavUser() {
   }
 
   return (
-    <div className="px-1.5 pb-1 group-data-[collapsible=icon]:px-0">
+    <div className="px-0 pb-1 group-data-[collapsible=icon]:px-0">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
@@ -56,7 +56,7 @@ export function NavUser() {
               render={
                 <SidebarMenuButton
                   size="lg"
-                  className="h-auto gap-2.5 rounded-xl px-1.5 py-1.5 hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent"
+                  className="h-auto gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-sidebar-foreground/5 aria-expanded:bg-sidebar-foreground/5"
                 />
               }
             >

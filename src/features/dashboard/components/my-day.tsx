@@ -53,7 +53,7 @@ export function MyDay({ tasks }: { tasks: Task[] }) {
         <button
           type="button"
           onClick={() => setAdding((current) => !current)}
-          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-7 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="添加任务"
         >
           <Plus weight="bold" className="size-3.5" />
@@ -74,7 +74,7 @@ export function MyDay({ tasks }: { tasks: Task[] }) {
           }}
           onBlur={addTask}
           placeholder="输入任务标题，回车添加"
-          className="mb-2 h-8 rounded-xl text-xs"
+          className="mb-2 h-8 text-xs"
         />
       ) : null}
       <ul className="mt-1 flex-1 space-y-0.5">

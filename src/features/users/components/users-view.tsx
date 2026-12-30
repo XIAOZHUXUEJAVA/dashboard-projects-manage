@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import {
   PencilIcon,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import {
   Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -45,7 +45,10 @@ import { UserFormDialog } from "./user-form-dialog";
 
 const PAGE_SIZE = 10;
 
+const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
+
 export function UsersView() {
+  const reduceMotion = useReducedMotion();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -76,6 +79,13 @@ export function UsersView() {
   }, [data, page]);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const resultKey = data
+    ? `${data.page}:${data.total}:${data.items
+        .map((item) => item.id)
+        .join(",")}`
+    : isError
+      ? "error"
+      : "loading";
 
   function openCreateDialog() {
     setEditingUser(null);
@@ -101,12 +111,12 @@ export function UsersView() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <div className="page-blocks mx-auto w-full max-w-[1200px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
       <PageHeader
         title="用户管理"
         description="管理后台用户账号，支持搜索、分页和增删改。"
         actions={
-          <Button size="sm" className="h-8 gap-1.5 rounded-xl px-3 text-xs" onClick={openCreateDialog}>
+          <Button size="sm" className="h-8 gap-1.5 px-3 text-xs" onClick={openCreateDialog}>
             <PlusIcon />
             新增用户
           </Button>
@@ -121,7 +131,7 @@ export function UsersView() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="搜索姓名或邮箱…"
-              className="h-8 rounded-xl border bg-muted/40 pl-9 text-xs"
+              className="h-8 border bg-muted/40 pl-9 text-xs"
             />
           </div>
           <Button
@@ -145,7 +155,24 @@ export function UsersView() {
                 <TableHead className="pr-4 text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.tbody
+                key={resultKey}
+                data-slot="table-body"
+                className="[&_tr:last-child]:border-0"
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{
+                  opacity: 0,
+                  y: -2,
+                  transition: { duration: reduceMotion ? 0 : 0.1 },
+                }}
+                transition={{
+                  type: "tween",
+                  duration: reduceMotion ? 0 : 0.2,
+                  ease: EASE_OUT_SOFT,
+                }}
+              >
               {isPending ? (
                 Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
@@ -233,7 +260,8 @@ export function UsersView() {
                   </TableRow>
                 ))
               )}
-            </TableBody>
+              </motion.tbody>
+            </AnimatePresence>
           </Table>
         </div>
 

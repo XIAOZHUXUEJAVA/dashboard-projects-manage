@@ -39,7 +39,7 @@ export function HoursChart({ hours }: { hours: Hours }) {
             aria-label="选择团队"
             value={team}
             onChange={(event) => setTeam(event.target.value)}
-            className="h-7 w-32 appearance-none rounded-xl border bg-card pr-7 pl-2.5 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+            className="h-7 w-32 appearance-none rounded-2xl border bg-card pr-7 pl-2.5 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
           >
             {teams.map((item) => (
               <option key={item} value={item}>

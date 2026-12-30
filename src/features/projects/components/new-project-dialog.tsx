@@ -23,7 +23,7 @@ import { projectInputSchema, type ProjectInput } from "../schema";
 import { useCreateProjectMutation } from "../queries";
 
 const selectClass =
-  "h-9 w-full appearance-none rounded-xl border border-input bg-card px-3 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
+  "h-9 w-full appearance-none rounded-2xl border border-input bg-card px-3 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
 
 export function NewProjectDialog({
   open,
@@ -89,7 +89,7 @@ export function NewProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 rounded-3xl p-5 sm:max-w-lg">
+      <DialogContent className="gap-0 p-5 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>新建项目</DialogTitle>
           <DialogDescription>

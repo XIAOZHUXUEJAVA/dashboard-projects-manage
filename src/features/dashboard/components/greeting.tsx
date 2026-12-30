@@ -35,7 +35,7 @@ export function DashboardGreeting({
       </div>
       <Button
         size="sm"
-        className="h-8 gap-1.5 rounded-xl px-3 text-xs"
+        className="h-8 gap-1.5 px-3 text-xs"
         onClick={onNewProject}
       >
         <Plus weight="bold" className="size-3.5" />
