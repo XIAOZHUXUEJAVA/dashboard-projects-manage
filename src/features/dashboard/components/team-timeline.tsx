@@ -60,7 +60,7 @@ export function TeamTimeline({ timeline }: { timeline: Timeline }) {
                       <Link
                         key={item.id}
                         href={item.href}
-                        className={`absolute top-1/2 flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-full pr-3 pl-1 text-xs transition-[filter] hover:brightness-[0.97] ${pastelToneClass[item.tone]}`}
+                        className={`absolute top-1/2 flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-full pr-3 pl-1 text-xs transition duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 hover:brightness-[0.97] active:scale-[0.985] motion-reduce:transition-none motion-reduce:active:scale-100 ${pastelToneClass[item.tone]}`}
                         style={{
                           left: `${item.left}%`,
                           width: `${item.width}%`,

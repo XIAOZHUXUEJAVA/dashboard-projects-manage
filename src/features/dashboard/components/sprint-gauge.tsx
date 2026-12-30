@@ -1,5 +1,10 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import { SectionCard } from "@/components/shared/section-card";
 import type { Sprint } from "../schema";
+
+const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
 
 function polar(cx: number, cy: number, r: number, fraction: number) {
   const angle = Math.PI * fraction;
@@ -16,6 +21,7 @@ function arcPath(cx: number, cy: number, r: number, from: number, to: number) {
 }
 
 export function SprintGauge({ sprint }: { sprint: Sprint }) {
+  const reduceMotion = useReducedMotion();
   const cx = 110;
   const cy = 112;
   const r = 86;
@@ -54,14 +60,34 @@ export function SprintGauge({ sprint }: { sprint: Sprint }) {
       <div className="flex flex-1 flex-col justify-center">
         <div className="relative mx-auto w-full max-w-[240px]">
           <svg viewBox="0 0 220 122" className="h-auto w-full">
-            {segments.map((segment) => (
-              <path
+            {segments.map((segment, index) => (
+              <motion.path
                 key={segment.key}
                 d={arcPath(cx, cy, r, segment.from, segment.to)}
                 fill="none"
                 stroke={segment.color}
                 strokeWidth={14}
                 strokeLinecap="round"
+                initial={
+                  reduceMotion ? false : { pathLength: 0, opacity: 0 }
+                }
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        pathLength: {
+                          type: "tween",
+                          duration: 0.55,
+                          delay: index * 0.07,
+                          ease: EASE_OUT_SOFT,
+                        },
+                        opacity: {
+                          duration: 0.12,
+                          delay: index * 0.07,
+                        },
+                      }
+                }
               />
             ))}
           </svg>

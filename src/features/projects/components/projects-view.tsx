@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowSquareOut,
+  ArrowUpRight,
   CaretDown,
   CaretRight,
   CaretUpDown,
@@ -101,10 +102,26 @@ const groupOptions: { value: GroupBy; label: string }[] = [
 const filterTriggerClass =
   "flex h-8 items-center gap-1.5 rounded-2xl border bg-card px-3 text-sm whitespace-nowrap outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring/30 data-popup-open:ring-2 data-popup-open:ring-ring/30";
 
-function ProgressRing({ value }: { value: number }) {
+function ProgressRing({
+  value,
+  animate,
+}: {
+  value: number;
+  animate: boolean;
+}) {
   const radius = 6;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, value));
+  const [shown, setShown] = useState(!animate);
+
+  useEffect(() => {
+    if (!animate) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setShown(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [animate]);
+
   return (
     <svg viewBox="0 0 16 16" className="size-4 -rotate-90" aria-hidden="true">
       <circle
@@ -124,7 +141,15 @@ function ProgressRing({ value }: { value: number }) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - clamped / 100)}
+        className={cn(
+          "transition-[stroke-dashoffset] duration-[650ms] ease-[var(--ease-out-soft)] motion-reduce:transition-none",
+          !animate && "transition-none"
+        )}
+        style={{
+          strokeDashoffset: shown
+            ? circumference * (1 - clamped / 100)
+            : circumference,
+        }}
       />
     </svg>
   );
@@ -211,6 +236,20 @@ export function ProjectsView() {
   const [view, setView] = useState<ViewMode>("list");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [chartsAnimating, setChartsAnimating] = useState(true);
+  const hasData = Boolean(data);
+
+  useEffect(() => {
+    if (!hasData) return;
+    if (reduceMotion) {
+      setChartsAnimating(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setChartsAnimating(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [hasData, reduceMotion]);
+
+  const chartAnimate = chartsAnimating && !reduceMotion;
 
   const members = membersData?.items;
   const memberMap = useMemo(
@@ -568,7 +607,7 @@ export function ProjectsView() {
                                         }
                                         className={cn(
                                           PROJECT_ROW_GRID,
-                                          "h-14 cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/50"
+                                          "group/row h-14 cursor-pointer border-b transition duration-200 ease-[var(--ease-out-soft)] last:border-0 hover:bg-muted/50 active:scale-[0.997] motion-reduce:transition-none motion-reduce:active:scale-100"
                                         )}
                                       >
                                         <div
@@ -591,7 +630,7 @@ export function ProjectsView() {
                                                   onClick={(event) =>
                                                     event.stopPropagation()
                                                   }
-                                                  className="truncate font-medium hover:underline"
+                                                  className="truncate rounded-sm font-medium transition-colors duration-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none"
                                                 >
                                                   {project.name}
                                                 </Link>
@@ -680,6 +719,7 @@ export function ProjectsView() {
                                           <span className="inline-flex items-center gap-1.5 align-middle">
                                             <ProgressRing
                                               value={project.progress}
+                                              animate={chartAnimate}
                                             />
                                             <span className="w-8 text-xs text-muted-foreground tabular-nums">
                                               {project.progress}%
@@ -696,7 +736,7 @@ export function ProjectsView() {
                                           <DropdownMenu>
                                             <DropdownMenuTrigger
                                               aria-label={`${project.name} 的操作`}
-                                              className="inline-flex size-7 items-center justify-center rounded-xl text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+                                              className="inline-flex size-7 items-center justify-center rounded-xl text-muted-foreground transition duration-200 ease-[var(--ease-out-soft)] outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 group-hover/row:bg-muted group-hover/row:text-foreground active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                                             >
                                               <DotsThree
                                                 weight="bold"
@@ -803,7 +843,7 @@ export function ProjectsView() {
                             <Link
                               key={project.id}
                               href={`/projects/${project.slug}`}
-                              className="flex flex-col gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-muted/30"
+                              className="group/card flex flex-col gap-3 rounded-2xl border bg-card p-4 transition duration-200 ease-[var(--ease-out-soft)] hover:border-foreground/15 hover:bg-muted/30 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:active:scale-100"
                             >
                               <div className="flex items-start gap-2.5">
                                 <span
@@ -858,6 +898,11 @@ export function ProjectsView() {
                                   <span>
                                     {project.issuesDone}/{project.issuesTotal}
                                   </span>
+                                  <ArrowUpRight
+                                    aria-hidden="true"
+                                    weight="bold"
+                                    className="size-3.5 text-subtle-foreground/70 transition-colors duration-200 group-hover/card:text-foreground group-focus-visible:text-foreground motion-reduce:transition-none"
+                                  />
                                 </div>
                               </div>
                             </Link>

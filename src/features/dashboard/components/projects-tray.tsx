@@ -116,14 +116,14 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
               return (
                 <tr
                   key={project.id}
-                  className="h-14 border-b transition-colors last:border-0 hover:bg-muted/50"
+                  className="group/row h-14 border-b transition duration-200 ease-[var(--ease-out-soft)] last:border-0 hover:bg-muted/50 motion-reduce:transition-none"
                 >
                   <td className="px-4 py-2">
                     <div className="flex items-center gap-3">
                       <Link
                         href={href}
                         className={cn(
-                          "flex size-8 shrink-0 items-center justify-center rounded-[10px] font-mono text-[10px] font-semibold",
+                          "flex size-8 shrink-0 items-center justify-center rounded-[10px] font-mono text-[10px] font-semibold transition duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
                           pastelToneClass[project.tone]
                         )}
                       >
@@ -132,7 +132,7 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
                       <div className="min-w-0">
                         <Link
                           href={href}
-                          className="block truncate font-medium hover:underline"
+                          className="block truncate rounded-sm font-medium transition-colors duration-200 group-hover/row:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none"
                         >
                           {project.name}
                         </Link>
@@ -181,7 +181,7 @@ export function ProjectsTray({ projects }: { projects: Project[] }) {
                   <td className="px-3 py-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                     {formatTarget(project.targetDate)}
                   </td>
-                  <td className="px-4 py-2 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                  <td className="px-4 py-2 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-colors duration-200 group-hover/row:text-foreground motion-reduce:transition-none">
                     {project.issuesDone}/{project.issuesTotal}
                   </td>
                 </tr>

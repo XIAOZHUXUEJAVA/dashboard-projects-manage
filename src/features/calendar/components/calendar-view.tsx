@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import {
   CaretLeft,
   CaretRight,
@@ -36,6 +37,9 @@ type CalendarViewMode = "month" | "week";
 
 const WEEKDAYS_SHORT = ["一", "二", "三", "四", "五", "六", "日"];
 const WEEKDAYS_FULL = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
+const EASE_IN_SOFT = [0.4, 0, 1, 1] as const;
 
 const chipToneClass: Record<PastelTone, string> = {
   lavender: "bg-lavender",
@@ -131,11 +135,26 @@ export function CalendarView() {
   const { data, isPending, isError, refetch } = useCalendarQuery();
   const { data: membersData } = useMembersQuery();
 
+  const reduceMotion = useReducedMotion();
   const [view, setView] = useState<CalendarViewMode>("month");
+  const [direction, setDirection] = useState<-1 | 0 | 1>(0);
   const [today, setToday] = useState<Date | null>(null);
   const [anchor, setAnchor] = useState<Date | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [newIssueDate, setNewIssueDate] = useState<string | null>(null);
+  const bodyMeasureRef = useRef<HTMLDivElement>(null);
+  const [bodyHeight, setBodyHeight] = useState<number | "auto">("auto");
+
+  const hasData = Boolean(data);
+  useLayoutEffect(() => {
+    const el = bodyMeasureRef.current;
+    if (!el) return;
+    const update = () => setBodyHeight(el.getBoundingClientRect().height);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [view, hasData]);
 
   useEffect(() => {
     const now = startOfDay(new Date());
@@ -250,11 +269,12 @@ export function CalendarView() {
     }
   }
 
-  function navigate(direction: -1 | 1) {
+  function navigate(step: -1 | 1) {
+    setDirection(step);
     if (view === "month") {
       const next = new Date(
         monthStart.getFullYear(),
-        monthStart.getMonth() + direction,
+        monthStart.getMonth() + step,
         1
       );
       setAnchor(next);
@@ -268,20 +288,59 @@ export function CalendarView() {
       return;
     }
     const base = parseDateKey(selectedKey);
-    const next = addDays(base, direction * 7);
+    const next = addDays(base, step * 7);
     setAnchor(next);
     setSelectedDate(toDateKey(next));
   }
 
   function goToday() {
+    if (view === "month") {
+      const target = new Date(today.getFullYear(), today.getMonth(), 1);
+      setDirection(
+        target > monthStart ? 1 : target < monthStart ? -1 : 0
+      );
+    } else {
+      const target = startOfWeek(today);
+      setDirection(
+        target > weekStart ? 1 : target < weekStart ? -1 : 0
+      );
+    }
     setAnchor(today);
     setSelectedDate(todayKey);
   }
 
   function handleViewChange(next: CalendarViewMode) {
+    setDirection(0);
     setView(next);
     setAnchor(parseDateKey(selectedKey));
   }
+
+  const periodKey = view === "month" ? monthPrefix : weekStartKey;
+
+  const agendaContainer: Variants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: reduceMotion ? 0 : 0.04,
+        duration: reduceMotion ? 0 : 0.18,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
+  const agendaItem: Variants = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 6 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "tween",
+        duration: reduceMotion ? 0 : 0.22,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
 
   const monthCells = Array.from({ length: 42 }, (_, index) =>
     addDays(gridStart, index)
@@ -390,6 +449,40 @@ export function CalendarView() {
               </div>
             </div>
 
+            <motion.div
+              initial={false}
+              animate={{ height: bodyHeight }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { type: "tween", duration: 0.28, ease: EASE_OUT_SOFT }
+              }
+              className="overflow-hidden"
+            >
+              <div ref={bodyMeasureRef}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${view}-${periodKey}`}
+                    initial={
+                      reduceMotion
+                        ? false
+                        : { opacity: 0, x: direction * 14 }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{
+                      opacity: 0,
+                      x: direction * -10,
+                      transition: {
+                        duration: reduceMotion ? 0 : 0.08,
+                        ease: EASE_IN_SOFT,
+                      },
+                    }}
+                    transition={{
+                      type: "tween",
+                      duration: reduceMotion ? 0 : 0.2,
+                      ease: EASE_OUT_SOFT,
+                    }}
+                  >
             {view === "month" ? (
               <>
                 <div className="grid grid-cols-7 border-b text-[11px] font-medium text-muted-foreground">
@@ -692,10 +785,32 @@ export function CalendarView() {
                 </div>
               </div>
             )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </motion.div>
           </section>
 
           <section className="min-w-0 rounded-2xl border bg-card p-card text-card-foreground xl:sticky xl:top-[calc(var(--header-height)+1rem)]">
-            <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={selectedDate}
+                variants={agendaContainer}
+                initial={reduceMotion ? false : "hidden"}
+                animate="show"
+                exit={{
+                  opacity: 0,
+                  y: -4,
+                  transition: {
+                    duration: reduceMotion ? 0 : 0.08,
+                    ease: EASE_IN_SOFT,
+                  },
+                }}
+              >
+            <motion.div
+              variants={agendaItem}
+              className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2"
+            >
               <div className="min-w-0">
                 <h2 className="truncate text-base font-semibold tracking-tight">
                   {agendaTitle(selectedDate)}
@@ -717,10 +832,10 @@ export function CalendarView() {
               >
                 <Plus weight="bold" className="size-3.5" />
               </Button>
-            </div>
+            </motion.div>
 
             <div className="mt-4 flex flex-col gap-4">
-              <section>
+              <motion.section variants={agendaItem}>
                 <h3 className="label-caps mb-2">会议</h3>
                 {selectedMeetings.length === 0 ? (
                   <p className="py-2 text-xs text-muted-foreground">
@@ -772,9 +887,9 @@ export function CalendarView() {
                     })}
                   </ul>
                 )}
-              </section>
+              </motion.section>
 
-              <section>
+              <motion.section variants={agendaItem}>
                 <h3 className="label-caps mb-2">到期问题</h3>
                 {selectedIssues.length === 0 ? (
                   <p className="py-2 text-xs text-muted-foreground">
@@ -827,8 +942,10 @@ export function CalendarView() {
                     })}
                   </ul>
                 )}
-              </section>
+              </motion.section>
             </div>
+              </motion.div>
+            </AnimatePresence>
           </section>
         </div>
       </div>

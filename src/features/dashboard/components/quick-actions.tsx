@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  ArrowUpRight,
   CalendarBlank,
   FolderPlus,
   ListChecks,
@@ -40,7 +41,7 @@ const actions = [
 ];
 
 const itemClass =
-  "group flex h-14 items-center gap-3 rounded-2xl border bg-card px-3 text-left transition-colors hover:border-foreground/15 md:h-16 md:px-4";
+  "group flex h-14 items-center gap-3 rounded-2xl border bg-card px-3 text-left transition duration-200 ease-[var(--ease-out-soft)] hover:border-foreground/15 hover:bg-muted/30 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:active:scale-100 md:h-16 md:px-4";
 
 export function QuickActions({ onNewProject }: { onNewProject: () => void }) {
   return (
@@ -54,7 +55,7 @@ export function QuickActions({ onNewProject }: { onNewProject: () => void }) {
             >
               <Icon weight="fill" className="size-4" />
             </span>
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">
                 {action.title}
               </span>
@@ -62,6 +63,11 @@ export function QuickActions({ onNewProject }: { onNewProject: () => void }) {
                 {action.subtitle}
               </span>
             </span>
+            <ArrowUpRight
+              aria-hidden="true"
+              weight="bold"
+              className="size-3.5 shrink-0 text-subtle-foreground/70 transition-colors duration-200 group-hover:text-foreground group-focus-visible:text-foreground motion-reduce:transition-none"
+            />
           </>
         );
 

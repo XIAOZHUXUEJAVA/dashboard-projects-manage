@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { CaretDown } from "@phosphor-icons/react";
 import {
   Area,
@@ -26,6 +27,7 @@ const chartConfig = {
 const teams = ["全部团队", "产品设计", "工程研发", "增长与内容"];
 
 export function HoursChart({ hours }: { hours: Hours }) {
+  const reduceMotion = useReducedMotion();
   const [team, setTeam] = useState(teams[0]);
 
   return (
@@ -115,6 +117,10 @@ export function HoursChart({ hours }: { hours: Hours }) {
             strokeWidth={2}
             strokeDasharray="4 4"
             fill="none"
+            isAnimationActive={!reduceMotion}
+            animationBegin={0}
+            animationDuration={650}
+            animationEasing="ease-out"
           />
           <Area
             type="monotone"
@@ -122,6 +128,10 @@ export function HoursChart({ hours }: { hours: Hours }) {
             stroke="var(--color-actual)"
             strokeWidth={2}
             fill="url(#fillHoursActual)"
+            isAnimationActive={!reduceMotion}
+            animationBegin={0}
+            animationDuration={650}
+            animationEasing="ease-out"
           />
         </AreaChart>
       </ChartContainer>
