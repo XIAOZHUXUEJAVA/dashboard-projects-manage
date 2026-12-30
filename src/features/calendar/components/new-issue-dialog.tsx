@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMembersQuery } from "@/features/members/queries";
 import { useProjectsQuery } from "@/features/projects/queries";
-import { ApiError } from "@/lib/api-client";
+import { applyFieldErrors, getErrorMessage } from "@/lib/errors";
 import {
   issueInputSchema,
   type CalendarIssue,
@@ -85,14 +85,8 @@ export function NewIssueDialog({
       onOpenChange(false);
       onCreated?.(issue);
     } catch (error) {
-      if (error instanceof ApiError && error.fields) {
-        for (const [field, message] of Object.entries(error.fields)) {
-          setError(field as keyof IssueInput, { message });
-        }
-      } else if (error instanceof ApiError) {
-        toast.error(error.message);
-      } else {
-        toast.error("创建失败，请稍后重试");
+      if (!applyFieldErrors(error, setError)) {
+        toast.error(getErrorMessage(error, "创建失败，请稍后重试"));
       }
     }
   }

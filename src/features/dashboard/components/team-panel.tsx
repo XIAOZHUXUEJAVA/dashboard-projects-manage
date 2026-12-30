@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, DotsThree } from "@phosphor-icons/react";
 import { SectionCard } from "@/components/shared/section-card";
-import { MemberAvatar } from "@/components/shared/member-avatar";
+import { PersonAvatar } from "@/components/shared/person-avatar";
 import type { Team } from "../schema";
 
 export function TeamPanel({ team }: { team: Team }) {
@@ -23,7 +23,7 @@ export function TeamPanel({ team }: { team: Team }) {
       <ul className="divide-y">
         {team.members.map((member) => (
           <li key={member.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-            <MemberAvatar
+            <PersonAvatar
               name={member.name}
               src={member.avatar}
               online={member.online}

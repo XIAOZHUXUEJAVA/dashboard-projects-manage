@@ -20,8 +20,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MemberAvatar } from "@/components/shared/member-avatar";
+import { PersonAvatar } from "@/components/shared/person-avatar";
 import { useLogoutMutation, useMeQuery } from "@/features/auth/queries";
+import { getErrorMessage } from "@/lib/errors";
 
 export function NavUser() {
   const { isMobile } = useSidebar();
@@ -60,7 +61,7 @@ export function NavUser() {
                 />
               }
             >
-              <MemberAvatar
+              <PersonAvatar
                 name={user.name}
                 src={user.avatar}
                 online
@@ -85,7 +86,7 @@ export function NavUser() {
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="p-0 font-normal">
                   <div className="flex items-center gap-2.5 px-1 py-1.5 text-left">
-                    <MemberAvatar
+                    <PersonAvatar
                       name={user.name}
                       src={user.avatar}
                       online
@@ -117,7 +118,8 @@ export function NavUser() {
                 disabled={logout.isPending}
                 onClick={() => {
                   logout.mutate(undefined, {
-                    onError: () => toast.error("退出失败，请稍后重试"),
+                    onError: (error) =>
+                      toast.error(getErrorMessage(error, "退出失败，请稍后重试")),
                   });
                 }}
               >

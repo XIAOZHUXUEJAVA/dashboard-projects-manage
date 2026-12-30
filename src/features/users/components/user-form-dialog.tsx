@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError } from "@/lib/api-client";
+import { applyFieldErrors, getErrorMessage } from "@/lib/errors";
 import { userInputSchema, type User, type UserInput } from "../schema";
 import { useCreateUserMutation, useUpdateUserMutation } from "../queries";
 
@@ -62,14 +62,8 @@ export function UserFormDialog({
       }
       onOpenChange(false);
     } catch (error) {
-      if (error instanceof ApiError && error.fields) {
-        for (const [field, message] of Object.entries(error.fields)) {
-          setError(field as keyof UserInput, { message });
-        }
-      } else if (error instanceof ApiError) {
-        toast.error(error.message);
-      } else {
-        toast.error("保存失败，请稍后重试");
+      if (!applyFieldErrors(error, setError)) {
+        toast.error(getErrorMessage(error, "保存失败，请稍后重试"));
       }
     }
   }

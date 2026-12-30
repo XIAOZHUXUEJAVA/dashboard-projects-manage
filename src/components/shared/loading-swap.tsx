@@ -2,8 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
-
-const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
+import { EASE_OUT_SOFT } from "@/lib/motion";
 
 export function LoadingSwap({
   loading,

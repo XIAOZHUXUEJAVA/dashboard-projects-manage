@@ -2,9 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { EASE_OUT_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-
-const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
 
 export function SegmentTabs<T extends string>({
   items,

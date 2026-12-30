@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SectionCard } from "@/components/shared/section-card";
 import { SegmentTabs } from "@/components/shared/segment-tabs";
-import { AvatarStack } from "@/components/shared/member-avatar";
+import { AvatarStack } from "@/components/shared/person-avatar";
 import { pastelToneClass } from "@/components/shared/tone";
 import { useMembersQuery } from "@/features/members/queries";
 import type { Timeline } from "../schema";

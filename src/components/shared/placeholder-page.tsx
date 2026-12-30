@@ -2,6 +2,7 @@
 
 import { Hourglass } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/shared/page-header";
+import { PAGE_SHELL } from "@/lib/styles";
 
 export function PlaceholderPage({
   title,
@@ -11,7 +12,7 @@ export function PlaceholderPage({
   description: string;
 }) {
   return (
-    <div className="page-blocks mx-auto w-full max-w-[1600px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <div className={PAGE_SHELL}>
       <PageHeader title={title} description={description} />
       <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-card px-4 text-center">
         <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender text-violet">

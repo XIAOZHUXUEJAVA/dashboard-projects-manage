@@ -2,9 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { SectionCard } from "@/components/shared/section-card";
+import { EASE_OUT_SOFT } from "@/lib/motion";
 import type { Sprint } from "../schema";
-
-const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
 
 function polar(cx: number, cy: number, r: number, fraction: number) {
   const angle = Math.PI * fraction;

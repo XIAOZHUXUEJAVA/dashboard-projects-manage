@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CheckCircle, Clock } from "@phosphor-icons/react";
 import { SectionCard } from "@/components/shared/section-card";
-import { AvatarStack } from "@/components/shared/member-avatar";
+import { AvatarStack } from "@/components/shared/person-avatar";
 import { useMembersQuery } from "@/features/members/queries";
 import type { Meeting } from "../schema";
 

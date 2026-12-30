@@ -9,11 +9,14 @@ import {
   MoonIcon,
   SunIcon,
 } from "lucide-react";
+import { PAGE_SHELL } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { useMounted } from "@/lib/use-mounted";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionCard } from "@/components/shared/section-card";
-import { UserAvatar } from "@/components/shared/user-avatar";
+import { PersonAvatar } from "@/components/shared/person-avatar";
+import { getErrorMessage } from "@/lib/errors";
 import { useLogoutMutation, useMeQuery } from "../queries";
 
 const themeOptions = [
@@ -26,9 +29,10 @@ export function SettingsView() {
   const { data: user, isPending } = useMeQuery();
   const { theme, setTheme } = useTheme();
   const logout = useLogoutMutation();
+  const mounted = useMounted();
 
   return (
-    <div className="page-blocks mx-auto w-full max-w-3xl space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <div className={cn(PAGE_SHELL, "max-w-3xl")}>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">设置</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
@@ -37,7 +41,7 @@ export function SettingsView() {
       </div>
 
       <SectionCard title="个人资料" description="当前登录账号信息">
-        {isPending ? (
+        {isPending || !mounted ? (
           <div className="flex items-center gap-3">
             <Skeleton className="size-12 shrink-0 rounded-full" />
             <div className="space-y-2">
@@ -47,7 +51,12 @@ export function SettingsView() {
           </div>
         ) : user ? (
           <div className="flex flex-wrap items-center gap-4">
-            <UserAvatar name={user.name} src={user.avatar} className="size-12 text-base" />
+            <PersonAvatar
+              name={user.name}
+              src={user.avatar}
+              className="size-12 text-base"
+              tone="lavender"
+            />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">{user.name}</div>
               <div className="text-xs text-muted-foreground">{user.email}</div>
@@ -73,7 +82,7 @@ export function SettingsView() {
       <SectionCard title="外观" description="选择浅色、深色或跟随系统">
         <div className="grid gap-2 sm:grid-cols-3">
           {themeOptions.map((option) => {
-            const active = theme === option.value;
+            const active = mounted && theme === option.value;
             return (
               <button
                 key={option.value}
@@ -105,7 +114,8 @@ export function SettingsView() {
             disabled={logout.isPending}
             onClick={() =>
               logout.mutate(undefined, {
-                onError: () => toast.error("退出失败，请稍后重试"),
+                onError: (error) =>
+                  toast.error(getErrorMessage(error, "退出失败，请稍后重试")),
               })
             }
           >

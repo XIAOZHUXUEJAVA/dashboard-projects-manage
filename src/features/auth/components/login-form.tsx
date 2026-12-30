@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brand } from "@/config/nav";
-import { ApiError } from "@/lib/api-client";
+import { applyFieldErrors, getErrorMessage } from "@/lib/errors";
 import { loginInputSchema, type LoginInput } from "../schema";
 import { useLoginMutation } from "../queries";
 
@@ -39,16 +39,8 @@ export function LoginForm() {
       router.replace(target);
       router.refresh();
     } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.fields) {
-          for (const [field, message] of Object.entries(error.fields)) {
-            setError(field as keyof LoginInput, { message });
-          }
-        } else {
-          setFormError(error.message);
-        }
-      } else {
-        setFormError("登录失败，请稍后重试");
+      if (!applyFieldErrors(error, setError)) {
+        setFormError(getErrorMessage(error, "登录失败，请稍后重试"));
       }
     }
   }

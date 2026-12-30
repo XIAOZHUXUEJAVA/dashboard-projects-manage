@@ -16,7 +16,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { AvatarStack } from "@/components/shared/member-avatar";
+import { AvatarStack } from "@/components/shared/person-avatar";
 import { getNavTitle } from "@/config/nav";
 import { useSummaryQuery } from "@/features/dashboard/queries";
 import { CommandSearch } from "./command-search";
@@ -30,7 +30,7 @@ export function SiteHeader() {
   const members = data?.team.members ?? [];
 
   return (
-    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/85 px-gutter backdrop-blur lg:rounded-t-2xl">
+    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/85 px-gutter backdrop-blur lg:rounded-t-lg">
       <SidebarTrigger className="-ml-1 size-7" />
       <Separator orientation="vertical" className="mr-1 self-center data-vertical:h-4" />
       <Breadcrumb>
@@ -79,9 +79,6 @@ export function SiteHeader() {
               max={4}
               size="size-6"
             />
-            <span className="ml-1.5 inline-flex size-6 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground ring-2 ring-background">
-              +{Math.max(0, 12 - 4)}
-            </span>
           </Link>
         ) : (
           <Skeleton className="mr-1 hidden h-6 w-24 rounded-full sm:block" />

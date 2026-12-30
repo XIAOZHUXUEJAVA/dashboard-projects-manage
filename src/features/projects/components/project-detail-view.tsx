@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingSwap } from "@/components/shared/loading-swap";
-import { MemberAvatar } from "@/components/shared/member-avatar";
+import { PersonAvatar } from "@/components/shared/person-avatar";
 import {
   HealthBadge,
   priorityMeta,
@@ -28,6 +28,7 @@ import {
   formatDateShort,
   parseDateKey,
 } from "@/lib/date";
+import { PAGE_SHELL, SKELETON_SHELL } from "@/lib/styles";
 import { useToday } from "@/lib/use-today";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,7 @@ function remainingLabel(
 
 function DetailSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+    <div className={cn(SKELETON_SHELL, "max-w-[1400px]")}>
       <div className="flex items-center gap-3">
         <Skeleton className="size-11 rounded-xl" />
         <div className="space-y-2">
@@ -141,7 +142,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
 
   return (
     <LoadingSwap loading={false} skeleton={<DetailSkeleton />}>
-      <div className="page-blocks mx-auto w-full max-w-[1400px] space-y-[var(--gap)] px-gutter pt-4 pb-10 md:pt-5">
+      <div className={cn(PAGE_SHELL, "max-w-[1400px]")}>
         <div>
         <Link
           href="/projects"
@@ -211,7 +212,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
         <div className="flex flex-col gap-2 rounded-2xl border bg-card p-3 md:p-4">
           <span className="text-xs text-muted-foreground">负责人</span>
           <div className="flex items-center gap-2">
-            <MemberAvatar
+            <PersonAvatar
               name={lead?.name ?? "未分配"}
               src={lead?.avatar}
               className="size-7"
@@ -311,7 +312,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
                       <span className="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:inline">
                         {formatDateShort(issue.dueDate)}
                       </span>
-                      <MemberAvatar
+                      <PersonAvatar
                         name={assignee?.name ?? "未分配"}
                         src={assignee?.avatar}
                         className="size-5"
@@ -332,7 +333,7 @@ export function ProjectDetailView({ slug }: { slug: string }) {
             <div className="flex items-center justify-between gap-3 border-b py-2.5 text-sm">
               <dt className="text-xs text-muted-foreground">负责人</dt>
               <dd className="flex min-w-0 items-center gap-1.5">
-                <MemberAvatar
+                <PersonAvatar
                   name={lead?.name ?? "未分配"}
                   src={lead?.avatar}
                   className="size-5"

@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMembersQuery } from "@/features/members/queries";
-import { ApiError } from "@/lib/api-client";
+import { applyFieldErrors, getErrorMessage } from "@/lib/errors";
 import { projectInputSchema, type ProjectInput } from "../schema";
 import { useCreateProjectMutation } from "../queries";
 
@@ -75,14 +75,8 @@ export function NewProjectDialog({
       toast.success("项目已创建");
       onOpenChange(false);
     } catch (error) {
-      if (error instanceof ApiError && error.fields) {
-        for (const [field, message] of Object.entries(error.fields)) {
-          setError(field as keyof ProjectInput, { message });
-        }
-      } else if (error instanceof ApiError) {
-        toast.error(error.message);
-      } else {
-        toast.error("创建失败，请稍后重试");
+      if (!applyFieldErrors(error, setError)) {
+        toast.error(getErrorMessage(error, "创建失败，请稍后重试"));
       }
     }
   }

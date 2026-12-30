@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus } from "@phosphor-icons/react";
 import { SectionCard } from "@/components/shared/section-card";
-import { MemberAvatar } from "@/components/shared/member-avatar";
+import { PersonAvatar } from "@/components/shared/person-avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function MyDay({ tasks }: { tasks: Task[] }) {
         <button
           type="button"
           onClick={() => setAdding((current) => !current)}
-          className="flex size-7 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="添加任务"
         >
           <Plus weight="bold" className="size-3.5" />
@@ -81,7 +81,7 @@ export function MyDay({ tasks }: { tasks: Task[] }) {
         {items.map((task) => (
           <li
             key={task.id}
-            className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60"
+            className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60"
           >
             <Checkbox
               checked={task.done}
@@ -102,7 +102,7 @@ export function MyDay({ tasks }: { tasks: Task[] }) {
                   {task.code}
                 </span>
                 <span>·</span>
-                <MemberAvatar
+                <PersonAvatar
                   name={task.ownerName}
                   src={task.ownerAvatar}
                   className="size-3.5"
